@@ -1,0 +1,99 @@
+package tn.esprit.autoloc.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.Utils;
+import tn.esprit.autoloc.calcul.IOffreStrategy;
+import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
+
+import java.util.Map;
+
+@Service
+public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
+        implements IVehiculeService {
+
+    private final Map<String, IOffreStrategy> offreStrategies;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               Map<String, IOffreStrategy> offreStrategies,
+                               IAgenceRepository agenceRepository,
+                               IEquipementRepository equipementRepository) {
+        super(repository);
+        this.offreStrategies = offreStrategies;
+        this.agenceRepository = agenceRepository;
+        this.equipementRepository = equipementRepository;
+    }
+
+    @Override
+    protected String getEntityName() {
+        return "Vehicule";
+    }
+
+    @Override
+    protected Long getId(Vehicule vehicule) {
+        return vehicule.getIdVehicule();
+    }
+
+    @Override
+    protected void setFields(Vehicule source, Vehicule target) {
+        target.setImmatriculation(source.getImmatriculation());
+        target.setMarque(source.getMarque());
+        target.setModele(source.getModele());
+        target.setCategorie(source.getCategorie());
+        target.setTarifJournalier(source.getTarifJournalier());
+        target.setStatut(source.getStatut());
+        target.setAgence(source.getAgence());
+    }
+
+    @Override
+    public boolean check(Vehicule vehicule, boolean isNew) {
+        return vehicule != null
+                && Utils.isNotEmpty(vehicule.getImmatriculation())
+                && Utils.isNotEmpty(vehicule.getMarque())
+                && Utils.isNotEmpty(vehicule.getModele())
+                && vehicule.getCategorie() != null
+                && vehicule.getTarifJournalier() != null
+                && vehicule.getStatut() != null;
+    }
+
+    /**
+     * Calcule le tarif d'un véhicule via la stratégie correspondant à l'offre.
+     * Les stratégies sont injectées par Spring IoC via @Component("STANDARD"), etc.
+     */
+    @Override
+    public double calculTarif(Long vehiculeId, int nbJours, VehiculeOffre offre) {
+        Vehicule vehicule = findById(vehiculeId);
+        double tarifJour = vehicule.getTarifJournalier().doubleValue();
+
+        IOffreStrategy strategy = offreStrategies.get(offre.name());
+        if (strategy == null) {
+            throw new IllegalArgumentException("Aucune stratégie pour l'offre : " + offre);
+        }
+        return strategy.calculer(tarifJour, nbJours);
+    }
+
+    @Override
+    @Transactional
+    public void desaffecter(Long vehiculeId) {
+        findById(vehiculeId).setAgence(null);
+    }
+
+    @Override
+    @Transactional
+    public void affecterAgence(Long vehiculeId, Long agenceId) {
+        findById(vehiculeId).setAgence(agenceRepository.findById(agenceId).orElseThrow());
+    }
+
+    @Override
+    @Transactional
+    public void affecterEquipement(Long vehiculeId, Long equipementId) {
+        findById(vehiculeId).getEquipements()
+                .add(equipementRepository.findById(equipementId).orElseThrow());
+    }
+}
