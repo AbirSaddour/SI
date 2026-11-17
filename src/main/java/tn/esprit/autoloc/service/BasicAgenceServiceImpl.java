@@ -86,4 +86,9 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     public Agence ajouterEmployes(Long agenceId, List<Employe> employes) {
         throw new UnsupportedOperationException("Non implémenté");
     }
+
+    @Override
+    public Agence ajouterEmployes(Agence agence) {
+        throw new UnsupportedOperationException("Non implémenté");
+    }
 }

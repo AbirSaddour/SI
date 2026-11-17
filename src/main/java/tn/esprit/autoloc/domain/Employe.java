@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,6 +26,7 @@ public class Employe {
     @Column(nullable = false, length = 20)
     private RoleEmploye role;
 
+    @JsonIgnoreProperties("employes")
     @ManyToOne
     @JoinColumn(name = "id_agence")
     private Agence agence;

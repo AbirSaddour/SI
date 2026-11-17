@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +22,10 @@ public class Equipement {
     @Column(nullable = false, length = 100)
     private String libelle;
 
-    @ManyToMany(mappedBy = "equipements")
+    @JsonIgnore
+    @ManyToMany
+    @JoinTable(name = "vehicule_equipement",
+            joinColumns = @JoinColumn(name = "id_equipement"),
+            inverseJoinColumns = @JoinColumn(name = "id_vehicule"))
     private Set<Vehicule> vehicules = new HashSet<>();
 }

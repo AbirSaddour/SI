@@ -38,20 +38,20 @@ public class VehiculeController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{id}/desaffecter")
+    @PutMapping({ "/{id}/desaffecter", "/desaffecter/{id}" })
     public ResponseEntity<Void> desaffecter(@PathVariable Long id) {
         vehiculeService.desaffecter(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{vehiculeId}/agence/{agenceId}")
+    @PutMapping({ "/{vehiculeId}/agence/{agenceId}", "/affecter/{vehiculeId}/{agenceId}" })
     public ResponseEntity<Void> affecterAgence(@PathVariable Long vehiculeId,
                                                @PathVariable Long agenceId) {
         vehiculeService.affecterAgence(vehiculeId, agenceId);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{vehiculeId}/equipement/{equipementId}")
+    @PutMapping({ "/{vehiculeId}/equipement/{equipementId}", "/affecter-equipement/{vehiculeId}/{equipementId}" })
     public ResponseEntity<Void> affecterEquipement(@PathVariable Long vehiculeId,
                                                    @PathVariable Long equipementId) {
         vehiculeService.affecterEquipement(vehiculeId, equipementId);

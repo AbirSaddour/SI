@@ -73,4 +73,17 @@ public class AgenceController {
                                   @RequestBody List<Employe> employes) {
         return agenceService.ajouterEmployes(id, employes);
     }
+
+    /**
+     * Structure imbriquée (Question 13) :
+     * PUT /agences/{id}/avec-employes ou PUT /agences/avec-employes
+     */
+    @PutMapping({ "/{id}/avec-employes", "/avec-employes" })
+    public Agence ajouterEmployesStructureImbriquee(@PathVariable(required = false) Long id,
+                                                    @RequestBody Agence agence) {
+        if (id != null) {
+            agence.setIdAgence(id);
+        }
+        return agenceService.ajouterEmployes(agence);
+    }
 }

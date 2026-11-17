@@ -48,9 +48,6 @@ public class Vehicule {
     @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Reservation> reservations = new ArrayList<>();
 
-    @ManyToMany
-    @JoinTable(name = "vehicule_equipement",
-            joinColumns = @JoinColumn(name = "id_vehicule"),
-            inverseJoinColumns = @JoinColumn(name = "id_equipement"))
+    @ManyToMany(mappedBy = "vehicules", fetch = FetchType.EAGER)
     private Set<Equipement> equipements = new HashSet<>();
 }

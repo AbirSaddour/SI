@@ -103,13 +103,45 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         repository.save(agence);
 
         // 2. Insérer chaque employé via le service des employés
-        for (Employe employe : employes) {
-            employe.setAgence(agence);
-            employeService.create(employe);
+        if (employes != null) {
+            for (Employe employe : employes) {
+                employe.setAgence(agence);
+                employeService.create(employe);
+                agence.getEmployes().add(employe);
+            }
+            // 3. Mettre à jour l'effectif
+            agence.setEffectif(employes.size());
+            repository.save(agence);
         }
+        return agence;
+    }
 
-        // 3. Mettre à jour l'effectif
-        agence.setEffectif(employes.size());
-        return repository.save(agence);
+    @Override
+    @Transactional
+    public Agence ajouterEmployes(Agence agence) {
+        if (agence.getIdAgence() == null) {
+            throw new IllegalArgumentException("L'identifiant de l'agence ne peut pas être vide");
+        }
+        // 1. Mettre à jour d'abord l'agence
+        Agence existing = findById(agence.getIdAgence());
+        if (Utils.isNotEmpty(agence.getNom())) existing.setNom(agence.getNom());
+        if (Utils.isNotEmpty(agence.getVille())) existing.setVille(agence.getVille());
+        if (Utils.isNotEmpty(agence.getAdresse())) existing.setAdresse(agence.getAdresse());
+        if (agence.getTelephone() != null) existing.setTelephone(agence.getTelephone());
+        repository.save(existing);
+
+        // 2. Utiliser le service des employés pour insérer les employés
+        List<Employe> employes = agence.getEmployes();
+        if (employes != null) {
+            for (Employe employe : employes) {
+                employe.setAgence(existing);
+                employeService.create(employe);
+                existing.getEmployes().add(employe);
+            }
+            // 3. Mettre à jour le champ créé précédemment en utilisant la taille de la liste des employés
+            existing.setEffectif(employes.size());
+            repository.save(existing);
+        }
+        return existing;
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.IOffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
@@ -93,7 +94,9 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
     @Override
     @Transactional
     public void affecterEquipement(Long vehiculeId, Long equipementId) {
-        findById(vehiculeId).getEquipements()
-                .add(equipementRepository.findById(equipementId).orElseThrow());
+        Vehicule vehicule = findById(vehiculeId);
+        Equipement equipement = equipementRepository.findById(equipementId).orElseThrow();
+        equipement.getVehicules().add(vehicule);
+        vehicule.getEquipements().add(equipement);
     }
 }

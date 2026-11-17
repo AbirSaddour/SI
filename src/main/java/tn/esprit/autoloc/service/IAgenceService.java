@@ -15,4 +15,9 @@ public interface IAgenceService extends IGenericService<Agence, Long> {
      * L'opération est transactionnelle : si un employé est invalide, tout est annulé.
      */
     Agence ajouterEmployes(Long agenceId, List<Employe> employes);
+
+    /**
+     * Met à jour l'agence à partir d'une structure imbriquée (Agence contenant une liste d'employés).
+     */
+    Agence ajouterEmployes(Agence agence);
 }
