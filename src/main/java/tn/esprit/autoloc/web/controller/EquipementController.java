@@ -9,6 +9,7 @@ import tn.esprit.autoloc.service.IEquipementService;
 
 import java.util.List;
 
+@SuppressWarnings("java:S4684") // Entités JPA exposées volontairement (pas de DTO dans cet atelier)
 @RestController
 @RequestMapping("/equipements")
 @RequiredArgsConstructor

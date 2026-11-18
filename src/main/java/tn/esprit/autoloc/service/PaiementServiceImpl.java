@@ -31,4 +31,11 @@ public class PaiementServiceImpl extends GenericServiceImpl<Paiement, Long>
     public boolean check(Paiement paiement, boolean isNew) {
         return paiement != null;
     }
+
+    // Une méthode de classe (GenericServiceImpl) l'emporte sur une méthode default d'interface :
+    // la redéfinition doit donc se faire ici.
+    @Override
+    public void deleteById(Long id) {
+        throw new UnsupportedOperationException("La suppression d'un paiement n'est pas autorisée");
+    }
 }

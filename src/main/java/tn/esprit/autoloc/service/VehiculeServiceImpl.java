@@ -72,7 +72,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
         Vehicule vehicule = findById(vehiculeId);
         double tarifJour = vehicule.getTarifJournalier().doubleValue();
 
-        IOffreStrategy strategy = offreStrategies.get(offre.name());
+        IOffreStrategy strategy = offreStrategies.get(offre.getBeanName());
         if (strategy == null) {
             throw new IllegalArgumentException("Aucune stratégie pour l'offre : " + offre);
         }

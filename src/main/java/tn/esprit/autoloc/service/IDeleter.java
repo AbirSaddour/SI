@@ -1,6 +1,6 @@
 package tn.esprit.autoloc.service;
 
-public interface IDeleter<ID> {
+public interface IDeleter<I> {
 
-    void deleteById(ID id);
+    void deleteById(I id);
 }

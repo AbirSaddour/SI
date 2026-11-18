@@ -1,15 +1,17 @@
 package tn.esprit.autoloc.web.controller;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.service.IAgenceService;
-import org.springframework.http.HttpStatus;
+
 import java.util.List;
 
+@SuppressWarnings("java:S4684") // Entités JPA exposées volontairement (pas de DTO dans cet atelier)
 @RestController
 @RequestMapping("/agences")
 @RequiredArgsConstructor

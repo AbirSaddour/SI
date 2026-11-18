@@ -2,9 +2,9 @@ package tn.esprit.autoloc.service;
 
 import java.util.List;
 
-public interface IReader<T, ID> {
+public interface IReader<T, I> {
 
-    T findById(ID id);
+    T findById(I id);
 
     List<T> findAll();
 }
