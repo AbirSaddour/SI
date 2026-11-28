@@ -10,6 +10,7 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.repository.IEmployeRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -69,5 +70,12 @@ class EmployeServiceImplTest {
         assertEquals("Rim", result.getPrenom());
         assertEquals(RoleEmploye.MANAGER, result.getRole());
         assertSame(agence, result.getAgence());
+    }
+
+    @Test
+    void findAllDelegue() {
+        List<Employe> tous = List.of(employe("Ben Ali", "Sami", RoleEmploye.AGENT));
+        when(repository.findAll()).thenReturn(tous);
+        assertEquals(tous, service.findAll());
     }
 }

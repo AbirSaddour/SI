@@ -1,36 +1,46 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDTO;
+import tn.esprit.autoloc.web.mapper.EquipementMapper;
 
 import java.util.List;
 
-@SuppressWarnings("java:S4684") // Entités JPA exposées volontairement (pas de DTO dans cet atelier)
 @RestController
 @RequestMapping("/equipements")
 @RequiredArgsConstructor
 public class EquipementController {
 
     private final IEquipementService equipementService;
+    private final EquipementMapper equipementMapper;
 
     @GetMapping
-    public List<Equipement> findAll() {
-        return equipementService.findAll();
+    public List<EquipementDTO> findAll() {
+        return equipementMapper.toDtoList(equipementService.findAll());
     }
 
     @GetMapping("/{id}")
-    public Equipement findById(@PathVariable Long id) {
-        return equipementService.findById(id);
+    public EquipementDTO findById(@PathVariable Long id) {
+        return equipementMapper.toDto(equipementService.findById(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
-        return equipementService.create(equipement);
+    public EquipementDTO create(@Valid @RequestBody EquipementDTO dto) {
+        Equipement equipement = equipementMapper.toEntity(dto);
+        return equipementMapper.toDto(equipementService.create(equipement));
+    }
+
+    @PutMapping("/{id}")
+    public EquipementDTO update(@PathVariable Long id, @Valid @RequestBody EquipementDTO dto) {
+        Equipement equipement = equipementMapper.toEntity(dto);
+        return equipementMapper.toDto(equipementService.update(id, equipement));
     }
 
     @DeleteMapping("/{id}")
