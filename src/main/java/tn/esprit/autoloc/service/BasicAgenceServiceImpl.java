@@ -7,6 +7,7 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -99,6 +100,11 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public List<Agence> findByAdresseContaining(String adresse) {
+        throw new UnsupportedOperationException("Non implémenté");
+    }
+
+    @Override
+    public List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount() {
         throw new UnsupportedOperationException("Non implémenté");
     }
 }

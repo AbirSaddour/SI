@@ -10,6 +10,7 @@ import tn.esprit.autoloc.calcul.OffreStandard;
 import tn.esprit.autoloc.calcul.OffreWeekend;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.*;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
@@ -21,6 +22,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -142,5 +144,71 @@ class VehiculeServiceImplTest {
         assertEquals(2, result.size());
         assertEquals(new BigDecimal("150"), result.get(0).getTarifJournalier());
         assertEquals(new BigDecimal("100"), result.get(1).getTarifJournalier());
+    }
+
+    @Test
+    void findByImmatriculationTrouve() {
+        Vehicule v = vehicule(1L, "100");
+        when(repository.findByImmatriculationJpql("123TU4567")).thenReturn(Optional.of(v));
+
+        Vehicule result = service.findByImmatriculation("123TU4567");
+
+        assertEquals("123TU4567", result.getImmatriculation());
+    }
+
+    @Test
+    void findByImmatriculationIntrouvable() {
+        when(repository.findByImmatriculationJpql("INCONNUE")).thenReturn(Optional.empty());
+
+        ResourceNotFoundException ex = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.findByImmatriculation("INCONNUE")
+        );
+        assertTrue(ex.getMessage().contains("immatriculation = INCONNUE"));
+    }
+
+    @Test
+    void findByAgenceEffectifMin() {
+        Vehicule v = vehicule(1L, "100");
+        when(repository.findByAgenceEffectifGreaterThanEqual(5)).thenReturn(List.of(v));
+
+        List<Vehicule> result = service.findByAgenceEffectifMin(5);
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void findAllMarques() {
+        when(repository.findAllMarques()).thenReturn(List.of("Peugeot", "Renault"));
+
+        List<String> marques = service.findAllMarques();
+
+        assertEquals(List.of("Peugeot", "Renault"), marques);
+    }
+
+    @Test
+    void findByTarifSuperieurMoyenne() {
+        Vehicule v = vehicule(1L, "200");
+        when(repository.findByTarifSuperieurMoyenne()).thenReturn(List.of(v));
+
+        List<Vehicule> result = service.findByTarifSuperieurMoyenne();
+
+        assertEquals(1, result.size());
+        assertEquals(new BigDecimal("200"), result.get(0).getTarifJournalier());
+    }
+
+    @Test
+    void createDefaultVehicule() {
+        when(repository.save(any(Vehicule.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Vehicule created = service.createDefaultVehicule();
+
+        assertNotNull(created.getImmatriculation());
+        assertTrue(created.getImmatriculation().startsWith("DEF-"));
+        assertTrue(created.getImmatriculation().length() <= 20);
+        assertEquals("Renault", created.getMarque());
+        assertEquals("Clio", created.getModele());
+        assertEquals(CategorieVehicule.CITADINE, created.getCategorie());
+        assertEquals(StatutVehicule.DISPONIBLE, created.getStatut());
     }
 }

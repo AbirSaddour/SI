@@ -12,6 +12,7 @@ import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -195,5 +196,19 @@ class AgenceServiceImplTest {
 
         assertEquals(1, results.size());
         assertEquals("Rue de Marseille", results.get(0).getAdresse());
+    }
+
+    @Test
+    void getAgencesWithVehiculeCount() {
+        List<AgenceVehiculeCountDTO> expected = List.of(
+                new AgenceVehiculeCountDTO(1L, "Agence Tunis", 3L),
+                new AgenceVehiculeCountDTO(2L, "Agence Sousse", 0L)
+        );
+        when(repository.countVehiculesByAgence()).thenReturn(expected);
+
+        List<AgenceVehiculeCountDTO> result = service.getAgencesWithVehiculeCount();
+
+        assertEquals(2, result.size());
+        assertEquals(3L, result.get(0).nombreVehicules());
     }
 }

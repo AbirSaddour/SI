@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDTO;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
@@ -102,5 +103,10 @@ public class AgenceController {
     @GetMapping("/adresse")
     public List<AgenceDTO> findByAdresseContaining(@RequestParam String adresse) {
         return agenceMapper.toDtoList(agenceService.findByAdresseContaining(adresse));
+    }
+
+    @GetMapping("/vehicules-count")
+    public List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount() {
+        return agenceService.getAgencesWithVehiculeCount();
     }
 }

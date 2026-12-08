@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.GlobalExceptionHandler;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
@@ -86,5 +87,16 @@ class AgenceControllerTest {
         mockMvc.perform(get("/agences/adresse").param("adresse", "Bourguiba"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].adresse").value("Avenue Habib Bourguiba"));
+    }
+
+    @Test
+    void getAgencesWithVehiculeCount() throws Exception {
+        when(agenceService.getAgencesWithVehiculeCount())
+                .thenReturn(List.of(new AgenceVehiculeCountDTO(1L, "Agence Tunis", 2L)));
+
+        mockMvc.perform(get("/agences/vehicules-count"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nomAgence").value("Agence Tunis"))
+                .andExpect(jsonPath("$[0].nombreVehicules").value(2));
     }
 }

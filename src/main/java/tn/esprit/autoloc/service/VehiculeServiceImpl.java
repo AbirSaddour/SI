@@ -5,13 +5,19 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.IOffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -107,5 +113,41 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
     @Override
     public List<Vehicule> findByTarifJournalierMin(BigDecimal tarif) {
         return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+    }
+
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return vehiculeRepository.findByImmatriculationJpql(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        getEntityName(), "immatriculation", immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> findByAgenceEffectifMin(Integer effectif) {
+        return vehiculeRepository.findByAgenceEffectifGreaterThanEqual(effectif);
+    }
+
+    @Override
+    public List<String> findAllMarques() {
+        return vehiculeRepository.findAllMarques();
+    }
+
+    @Override
+    public List<Vehicule> findByTarifSuperieurMoyenne() {
+        return vehiculeRepository.findByTarifSuperieurMoyenne();
+    }
+
+    @Override
+    public Vehicule createDefaultVehicule() {
+        String datePart = LocalDateTime.now(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("DEF-" + datePart);
+        vehicule.setMarque("Renault");
+        vehicule.setModele("Clio");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(new BigDecimal("80.00"));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        return vehiculeRepository.save(vehicule);
     }
 }
