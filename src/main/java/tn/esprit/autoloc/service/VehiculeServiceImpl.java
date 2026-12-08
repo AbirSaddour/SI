@@ -11,12 +11,15 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
         implements IVehiculeService {
 
+    private final IVehiculeRepository vehiculeRepository;
     private final Map<String, IOffreStrategy> offreStrategies;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
@@ -26,6 +29,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
                                IAgenceRepository agenceRepository,
                                IEquipementRepository equipementRepository) {
         super(repository);
+        this.vehiculeRepository = repository;
         this.offreStrategies = offreStrategies;
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
@@ -98,5 +102,10 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>
         Equipement equipement = equipementRepository.findById(equipementId).orElseThrow();
         equipement.getVehicules().add(vehicule);
         vehicule.getEquipements().add(equipement);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifJournalierMin(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
     }
 }

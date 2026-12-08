@@ -91,4 +91,14 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     public Agence ajouterEmployes(Agence agence) {
         throw new UnsupportedOperationException("Non implémenté");
     }
+
+    @Override
+    public Agence findByNom(String nom) {
+        throw new UnsupportedOperationException("Non implémenté");
+    }
+
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        throw new UnsupportedOperationException("Non implémenté");
+    }
 }

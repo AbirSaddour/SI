@@ -10,6 +10,8 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -154,5 +156,44 @@ class AgenceServiceImplTest {
     void ajouterEmployesStructureImbriqueeSansId() {
         Agence sansId = new Agence();
         assertThrows(IllegalArgumentException.class, () -> service.ajouterEmployes(sansId));
+    }
+
+    @Test
+    void findByNomTrouvee() {
+        Agence a = agence(1L);
+        when(repository.findByNom("Agence Tunis")).thenReturn(List.of(a));
+
+        Agence result = service.findByNom("Agence Tunis");
+
+        assertEquals("Agence Tunis", result.getNom());
+    }
+
+    @Test
+    void findByNomIntrouvable() {
+        when(repository.findByNom("Inconnue")).thenReturn(List.of());
+
+        ResourceNotFoundException ex = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.findByNom("Inconnue")
+        );
+        assertTrue(ex.getMessage().contains("nom = Inconnue"));
+    }
+
+    @Test
+    void findByNomMultipleChoices() {
+        when(repository.findByNom("Agence Tunis")).thenReturn(List.of(agence(1L), agence(2L)));
+
+        assertThrows(MultipleChoicesException.class, () -> service.findByNom("Agence Tunis"));
+    }
+
+    @Test
+    void findByAdresseContaining() {
+        Agence a = agence(1L);
+        when(repository.findByAdresseContainingIgnoreCase("Marseille")).thenReturn(List.of(a));
+
+        List<Agence> results = service.findByAdresseContaining("Marseille");
+
+        assertEquals(1, results.size());
+        assertEquals("Rue de Marseille", results.get(0).getAdresse());
     }
 }

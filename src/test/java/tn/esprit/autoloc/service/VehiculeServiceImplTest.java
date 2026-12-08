@@ -15,6 +15,7 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -126,5 +127,20 @@ class VehiculeServiceImplTest {
 
         assertTrue(v.getEquipements().contains(e));
         assertTrue(e.getVehicules().contains(v));
+    }
+
+    @Test
+    void findByTarifJournalierMin() {
+        Vehicule v1 = vehicule(1L, "150");
+        Vehicule v2 = vehicule(2L, "100");
+        BigDecimal min = new BigDecimal("100");
+        when(repository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(min))
+                .thenReturn(List.of(v1, v2));
+
+        List<Vehicule> result = service.findByTarifJournalierMin(min);
+
+        assertEquals(2, result.size());
+        assertEquals(new BigDecimal("150"), result.get(0).getTarifJournalier());
+        assertEquals(new BigDecimal("100"), result.get(1).getTarifJournalier());
     }
 }

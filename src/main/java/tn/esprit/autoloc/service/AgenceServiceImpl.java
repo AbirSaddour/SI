@@ -8,6 +8,8 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -19,11 +21,13 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
 
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
+    private final IAgenceRepository agenceRepository;
 
     public AgenceServiceImpl(IAgenceRepository repository,
                              IVehiculeService vehiculeService,
                              IEmployeService employeService) {
         super(repository);
+        this.agenceRepository = repository;
         this.vehiculeService = vehiculeService;
         this.employeService = employeService;
     }
@@ -143,5 +147,22 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
             repository.save(existing);
         }
         return existing;
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        List<Agence> agences = agenceRepository.findByNom(nom);
+        if (agences.isEmpty()) {
+            throw new ResourceNotFoundException(getEntityName(), "nom", nom);
+        }
+        if (agences.size() > 1) {
+            throw new MultipleChoicesException(getEntityName(), "nom", nom);
+        }
+        return agences.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return agenceRepository.findByAdresseContainingIgnoreCase(adresse);
     }
 }

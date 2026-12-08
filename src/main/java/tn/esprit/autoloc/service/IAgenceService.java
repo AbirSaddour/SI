@@ -20,4 +20,8 @@ public interface IAgenceService extends IGenericService<Agence, Long> {
      * Met à jour l'agence à partir d'une structure imbriquée (Agence contenant une liste d'employés).
      */
     Agence ajouterEmployes(Agence agence);
+
+    Agence findByNom(String nom);
+
+    List<Agence> findByAdresseContaining(String adresse);
 }
