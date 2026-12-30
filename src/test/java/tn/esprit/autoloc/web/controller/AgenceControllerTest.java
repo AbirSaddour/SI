@@ -92,11 +92,11 @@ class AgenceControllerTest {
     @Test
     void getAgencesWithVehiculeCount() throws Exception {
         when(agenceService.getAgencesWithVehiculeCount())
-                .thenReturn(List.of(new AgenceVehiculeCountDTO(1L, "Agence Tunis", 2L)));
+                .thenReturn(List.of(new AgenceVehiculeCountDTO(1L, "Agence Tunis", 2L, 4, 2L)));
 
         mockMvc.perform(get("/agences/vehicules-count"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].nomAgence").value("Agence Tunis"))
-                .andExpect(jsonPath("$[0].nombreVehicules").value(2));
+                .andExpect(jsonPath("$[0].nom").value("Agence Tunis"))
+                .andExpect(jsonPath("$[0].nbVehicules").value(2));
     }
 }

@@ -7,10 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
-import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.web.dto.AgenceAvecEmployesDTO;
 import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.dto.EmployeDTO;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
 
 import java.util.List;
@@ -78,8 +79,8 @@ public class AgenceController {
      */
     @PutMapping("/{id}/employes")
     public AgenceDTO ajouterEmployes(@PathVariable Long id,
-                                     @RequestBody List<Employe> employes) {
-        return agenceMapper.toDto(agenceService.ajouterEmployes(id, employes));
+                                     @RequestBody List<EmployeDTO> employes) {
+        return agenceMapper.toDto(agenceService.ajouterEmployes(id, agenceMapper.toEmployeEntityList(employes)));
     }
 
     /**
@@ -88,7 +89,8 @@ public class AgenceController {
      */
     @PutMapping({ "/{id}/avec-employes", "/avec-employes" })
     public AgenceDTO ajouterEmployesStructureImbriquee(@PathVariable(required = false) Long id,
-                                                       @RequestBody Agence agence) {
+                                                       @RequestBody AgenceAvecEmployesDTO dto) {
+        Agence agence = agenceMapper.toEntity(dto);
         if (id != null) {
             agence.setIdAgence(id);
         }

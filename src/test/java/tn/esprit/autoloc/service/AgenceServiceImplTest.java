@@ -100,7 +100,7 @@ class AgenceServiceImplTest {
         String rapport = service.simuler(1L, 3, VehiculeOffre.WEEKEND);
 
         assertTrue(rapport.contains("Agence Tunis"));
-        assertTrue(rapport.matches("(?s).*Total  : 150[.,]50 TND.*"), rapport);
+        assertTrue(rapport.matches("(?s).*Total {2}: 150[.,]50 TND.*"), rapport);
         assertTrue(rapport.contains("Offre : WEEKEND"));
     }
 
@@ -201,14 +201,14 @@ class AgenceServiceImplTest {
     @Test
     void getAgencesWithVehiculeCount() {
         List<AgenceVehiculeCountDTO> expected = List.of(
-                new AgenceVehiculeCountDTO(1L, "Agence Tunis", 3L),
-                new AgenceVehiculeCountDTO(2L, "Agence Sousse", 0L)
+                new AgenceVehiculeCountDTO(1L, "Agence Tunis", 3L, 5, 2L),
+                new AgenceVehiculeCountDTO(2L, "Agence Sousse", 0L, 0, 0L)
         );
         when(repository.countVehiculesByAgence()).thenReturn(expected);
 
         List<AgenceVehiculeCountDTO> result = service.getAgencesWithVehiculeCount();
 
         assertEquals(2, result.size());
-        assertEquals(3L, result.get(0).nombreVehicules());
+        assertEquals(3L, result.get(0).nbVehicules());
     }
 }

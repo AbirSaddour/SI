@@ -12,7 +12,11 @@ public interface IAgenceRepository extends JpaRepository<Agence, Long> {
 
     List<Agence> findByAdresseContainingIgnoreCase(String adresse);
 
-    @Query("SELECT new tn.esprit.autoloc.repository.AgenceVehiculeCountDTO(a.idAgence, a.nom, COUNT(v)) "
-            + "FROM Agence a LEFT JOIN a.vehicules v GROUP BY a.idAgence, a.nom")
+    @Query("SELECT new tn.esprit.autoloc.repository.AgenceVehiculeCountDTO("
+            + "a.idAgence, a.nom, COUNT(DISTINCT v), a.effectif, COUNT(DISTINCT e)) "
+            + "FROM Agence a "
+            + "LEFT JOIN a.vehicules v "
+            + "LEFT JOIN a.employes e "
+            + "GROUP BY a.idAgence, a.nom, a.effectif")
     List<AgenceVehiculeCountDTO> countVehiculesByAgence();
 }

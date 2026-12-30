@@ -14,6 +14,11 @@ import tn.esprit.autoloc.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
+import org.springframework.scheduling.annotation.Scheduled;
 
 @Service
 @Primary
@@ -170,5 +175,22 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     @Override
     public List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount() {
         return agenceRepository.countVehiculesByAgence();
+    }
+    @Scheduled(fixedRate = 15000)
+    @ReportBehavior(type = ReportType.LOGGER)
+    @Override
+    public void checkEffectif() {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+        reporter.putHeader("verification de l effectif ");
+
+        for (AgenceVehiculeCountDTO dto : agenceRepository.countVehiculesByAgence()) {
+            int declare = dto.effectif() == null ? 0 : dto.effectif();
+            long reel = dto.nbEmployes();
+            if (declare != reel) {
+                reporter.putEffectif("Incohérence agence " + dto.nom()
+                        + " : effectif déclaré = " + declare
+                        + ", employés réels = " + reel);
+            }
+        }
     }
 }

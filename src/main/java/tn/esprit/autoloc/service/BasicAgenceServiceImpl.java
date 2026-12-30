@@ -107,4 +107,9 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     public List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount() {
         throw new UnsupportedOperationException("Non implémenté");
     }
+
+    @Override
+    public void checkEffectif() {
+        throw new UnsupportedOperationException("Non implémenté");
+    }
 }

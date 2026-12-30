@@ -27,4 +27,6 @@ public interface IAgenceService extends IGenericService<Agence, Long> {
     List<Agence> findByAdresseContaining(String adresse);
 
     List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount();
+    void checkEffectif();
+
 }
